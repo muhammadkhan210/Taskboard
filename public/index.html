@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Taskboard</title>
+<style>
+:root{color-scheme:light dark;--line:#8886;--go:#1d6f5f}
+body{font:16px/1.5 "Trebuchet MS",sans-serif;max-width:36rem;margin:auto;padding:1rem}
+h1{border-bottom:6px solid var(--go)}
+form{display:flex;gap:.5rem;flex-wrap:wrap}input,select,button{font:inherit;padding:.4rem}input{flex:1}
+li{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-bottom:1px solid var(--line)}ul{padding:0}
+.done span{text-decoration:line-through}
+</style>
+<h1>Taskboard</h1><p id="summary"></p>
+<h2>Team</h2><form id="mf"><input name="name" placeholder="Member name" required><button>Add member</button></form><p id="members"></p>
+<h2>Tasks</h2><form id="tf"><input name="title" placeholder="Task title" required><select name="owner"></select><button>Add task</button></form><ul id="tasks"></ul>
+<small id="version"></small>
+<script>
+const $=id=>document.getElementById(id);
+const api=async(url,method='GET',body)=>(await fetch(url,{method,headers:{'content-type':'application/json'},body:body&&JSON.stringify(body)})).json();
+async function load(){
+  const [m,t,s,h]=await Promise.all(['/api/members','/api/tasks','/api/summary','/health'].map(u=>api(u)));
+  $('summary').textContent=`${s.open} open, ${s.done} done, ${s.members} members`;
+  $('members').textContent=m.map(x=>x.name).join(', ')||'No members yet. Add one above.';
+  $('tf').owner.replaceChildren(new Option('Unassigned',''),...m.map(x=>new Option(x.name,x.name)));
+  $('tasks').replaceChildren(...t.map(x=>{
+    const li=document.createElement('li'),span=document.createElement('span'),b=document.createElement('button');
+    li.className=x.done?'done':'';span.textContent=x.title+(x.owner?` (${x.owner})`:'');
+    b.textContent=x.done?'Reopen':'Mark done';b.onclick=async()=>{await api('/api/tasks/'+x.id,'PATCH');load()};
+    li.append(span,b);return li}));
+  $('version').textContent='Version '+h.version;
+}
+for(const [id,url] of [['mf','/api/members'],['tf','/api/tasks']])
+  $(id).onsubmit=async e=>{e.preventDefault();await api(url,'POST',Object.fromEntries(new FormData(e.target)));e.target.reset();load()};
+load();
+</script></html>
