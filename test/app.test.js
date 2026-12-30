@@ -14,6 +14,6 @@ test('health, members, tasks and summary work together', async () => {
     const task = await (await send('/api/tasks', 'POST', { title: 'Write report' })).json();
     await send(`/api/tasks/${task.id}`, 'PATCH');
     const summary = await (await send('/api/summary', 'GET')).json();
-    assert.deepEqual(summary, { members: 1, total: 1, done: 2, open: 0 });
+    assert.deepEqual(summary, { members: 1, total: 1, done: 1, open: 0 });
   } finally { server.close(); }
 });
