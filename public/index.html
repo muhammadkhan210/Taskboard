@@ -16,7 +16,7 @@ const $=id=>document.getElementById(id);
 const api=async(url,method='GET',body)=>(await fetch(url,{method,headers:{'content-type':'application/json'},body:body&&JSON.stringify(body)})).json();
 async function load(){
   const [m,t,s,h]=await Promise.all(['/api/members','/api/tasks','/api/summary','/health'].map(u=>api(u)));
-  $('summary').textContent=`${s.open} open, ${s.done} done, ${s.members} members`;
+  $('summary').textContent=`${s.open} open, ${s.done} done, ${s.members} members, ${s.total} tasks`;
   $('members').textContent=m.map(x=>x.name).join(', ')||'No members yet. Add one above.';
   $('tf').owner.replaceChildren(new Option('Unassigned',''),...m.map(x=>new Option(x.name,x.name)));
   $('tasks').replaceChildren(...t.map(x=>{
